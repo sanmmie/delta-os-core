@@ -15,4 +15,4 @@ python-multipart==0.0.32
 redis>=5.0.2
 celery>=5.4.0
 prometheus-client>=0.20.0
-grafana-api>=1.0.4
+grafana-api>=1.0.3

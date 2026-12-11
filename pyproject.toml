@@ -1,6 +1,77 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "delta-os-core"
+version = "0.2.0"
+description = "Consciousness Conductor OS — Coordination Layer Operating System for ethical multi-domain harmony"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [
+    {name = "Adebowale Oluwasanmi"}
+]
+keywords = [
+    "deltaos",
+    "coordination",
+    "ethical-ai",
+    "multi-domain",
+    "infininonialism",
+    "consciousness-conductor"
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: System :: Distributed Computing",
+]
+
+dependencies = [
+    "websockets>=14.1",
+    "python-dotenv>=1.0.1",
+    "PyYAML>=6.0.2",
+    "prometheus-client>=0.20.0",
+]
+
+[project.optional-dependencies]
+full = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+    "supabase>=2.3.0",
+    "sqlalchemy>=2.0.25",
+    "redis>=5.0.2",
+    "celery>=5.4.0",
+]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "black>=24.0",
+    "isort>=5.13",
+    "flake8>=7.0",
+]
+
+[project.scripts]
+delta-os = "delta_net_async:main"
+delta-os-orchestrator = "ultimate_orchestrator:main"
+
+[project.urls]
+Homepage = "https://github.com/sanmmie/delta-os-core"
+Repository = "https://github.com/sanmmie/delta-os-core"
+Issues = "https://github.com/sanmmie/delta-os-core/issues"
+Documentation = "https://github.com/sanmmie/delta-os-core#readme"
+
+[tool.setuptools]
+py-modules = ["delta_net_async", "ultimate_orchestrator", "heritage_node"]
+
 [tool.black]
 line-length = 100
-target-version = ['py312']
+target-version = ["py310", "py311", "py312"]
 
 [tool.isort]
 profile = "black"

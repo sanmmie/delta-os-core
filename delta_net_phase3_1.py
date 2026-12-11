@@ -163,11 +163,10 @@ class SecureInMemoryTransport:
             envelope = await asyncio.wait_for(queue.get(), timeout=timeout)
         except asyncio.TimeoutError:
             return None
-        try:
-            self.signer.verify(envelope, recipient=node_id)
-        except CoordinationSecurityError:
-            await self.quarantine(envelope.source if isinstance(envelope, SignedEnvelope) else "unknown")
-            raise
+        # An unauthenticated envelope's claimed source is attacker-controlled.
+        # Do not quarantine that claimed identity: doing so would enable spoofed
+        # messages to deny service to legitimate nodes.
+        self.signer.verify(envelope, recipient=node_id)
         return {
             "from": envelope.source,
             "msg": envelope.payload,

@@ -5,7 +5,22 @@ All notable changes to DeltaOS Core will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.1.0] - 2024-01-01
+## [0.2.0] - 2026-12-11
+
+### Changed
+- Made the **Python core** the primary releasable package
+- Proper packaging via modern `pyproject.toml`
+- Version bumped from 0.1.0-alpha to 0.2.0 (beta)
+- Clean console entry points: `delta-os` and `delta-os-orchestrator`
+
+### Added
+- Installable package structure (`pip install -e .`)
+- Optional dependency groups (`full`, `dev`)
+- Consistent versioning across project files
+
+### Notes
+- Dart/Flutter package remains secondary for this release
+- Full protocol compliance retained (see DeltaOS_LINT_REPORT.md)
 
 ### 🚀 Initial Alpha Release
 - **First public release** of DeltaOS Core coordination engine

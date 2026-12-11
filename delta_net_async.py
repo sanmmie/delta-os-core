@@ -119,7 +119,11 @@ class DeltaEngine:
 
     def compute_delta(self, input_data, history):
         if history:
-            prev = history[-1].get("market_index", 0.0)
+            last = history[-1]
+            # Modules.observe stores records as {"channel", "data": {...}, ...};
+            # tests and callers may also pass flat dicts. Support both.
+            payload = last.get("data", last) if isinstance(last, dict) else {}
+            prev = payload.get("market_index", 0.0)
         else:
             prev = input_data.get("market_index", 0.0)
         curr = input_data.get("market_index", prev)
@@ -225,7 +229,7 @@ class StateMachine:
             "from": old_state,
             "event": event,
             "to": self.current_state,
-            "timestamp": datetime.datetime.utcnow().isoformat(),
+            "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         })
         return self.current_state
 
@@ -393,7 +397,7 @@ class EthicsEngine:
         consent_raw = context.get("consent", context.get("user_consent", True))
         consent_granted = bool(consent_raw) if not isinstance(consent_raw, bool) else consent_raw
         record = {
-            "timestamp": datetime.datetime.utcnow().isoformat(),
+            "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             "consent_granted": consent_granted,
             "context_keys": list(context.keys()) if isinstance(context, dict) else [],
             "intent_domains": intent.get("domains", []) if isinstance(intent, dict) else [],
@@ -416,7 +420,7 @@ class EthicsEngine:
         extends_beyond = len(network_nodes) > 1
         reciprocal = beneficial and extends_beyond
         record = {
-            "timestamp": datetime.datetime.utcnow().isoformat(),
+            "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             "node_id": node_id,
             "reciprocal": reciprocal,
             "network_size": len(network_nodes),
@@ -432,7 +436,7 @@ class EthicsEngine:
         """Verify decision has auditable rationale."""
         transparent = bool(rationale and isinstance(rationale, str) and len(rationale.strip()) > 0)
         record = {
-            "timestamp": datetime.datetime.utcnow().isoformat(),
+            "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             "transparent": transparent,
             "rationale": rationale or "",
             "has_actions": bool(plan and isinstance(plan, dict) and plan.get("actions")),
@@ -466,7 +470,7 @@ class EthicsEngine:
 
 class ContextCompiler:
     def compile(self, raw_env):
-        timestamp = datetime.datetime.utcnow()
+        timestamp = datetime.datetime.now(datetime.timezone.utc)
         environment = dict(raw_env)
         environment.setdefault("risk_tolerance", 0.5)
         environment.setdefault("ethical_constraints", {})
@@ -502,7 +506,7 @@ class Modules:
         record = {
             "channel": channel,
             "data": dict(data) if isinstance(data, dict) else {"value": data},
-            "timestamp": datetime.datetime.utcnow().isoformat(),
+            "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         }
         self.history.append(record)
         channel_handlers = {
@@ -591,7 +595,7 @@ class Modules:
             notes_parts.append("minimal change observed")
 
         return {
-            "timestamp": datetime.datetime.utcnow().isoformat(),
+            "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             "success": confidence >= 0.3 and intent_score >= 0.3,
             "notes": "; ".join(notes_parts) if notes_parts else "insufficient data for reflection",
             "memory_trace": {
@@ -616,7 +620,7 @@ class Transmission:
 
     def log_evolutionary_feedback(self, node_id, cycle_record, feedback):
         entry = {
-            "timestamp": datetime.datetime.utcnow().isoformat(),
+            "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             "node_id": node_id,
             "cycle": cycle_record.get("cycle", 0) if isinstance(cycle_record, dict) else 0,
             "intent_score": cycle_record.get("intent_score", 0.5) if isinstance(cycle_record, dict) else 0.5,
@@ -743,6 +747,7 @@ class SymbolicInterface:
             "action_sequence": [],
         }
 
+        intent_domains = []
         if intent and isinstance(intent, dict):
             intent_domains = intent.get("domains", []) or []
             intent_priority = intent.get("priority")
@@ -877,7 +882,7 @@ class DeltaOS:
                 logger.warning("Node %s: transparency check failed", node_id)
 
         cycle_record = {
-            "timestamp": datetime.datetime.utcnow().isoformat(),
+            "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             "input": input_data,
             "context": context.summary(),
             "context_signature": context.signature(),
@@ -1009,7 +1014,7 @@ class InMemoryTransport:
                 await queue.put({
                     "from": source_node,
                     "msg": message,
-                    "ts": datetime.datetime.utcnow().isoformat()
+                    "ts": datetime.datetime.now(datetime.timezone.utc).isoformat()
                 })
                 subscribers_count += 1
         logger.debug("Transport: %s published to %s nodes", source_node, subscribers_count)

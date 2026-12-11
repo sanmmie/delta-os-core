@@ -517,5 +517,37 @@ class TestDeltaOS(unittest.TestCase):
         self.assertEqual(self.os.cycle_log[0]["cycle"], 1)
 
 
+class TestRegressions(unittest.TestCase):
+    def test_run_cycle_delta_uses_previous_observation(self):
+        """History records are nested under 'data'; delta must read them."""
+        dos = DeltaOS({"priority": "x"}, {"priority": "x"})
+        env = {"risk_tolerance": 0.3, "consent": True}
+        dos.run_cycle({"market_index": 1000.0}, env, node_id="n")
+        record, _ = dos.run_cycle({"market_index": 1001.0}, env, node_id="n")
+        info = record["delta_info"]
+        self.assertAlmostEqual(info["prev"], 1000.0)
+        self.assertAlmostEqual(info["delta"], 1.0)
+        self.assertEqual(record["plan"]["actions"][0]["type"], "hold")
+
+    def test_compute_delta_accepts_nested_and_flat_history(self):
+        engine = DeltaEngine()
+        flat = engine.compute_delta({"market_index": 110.0}, [{"market_index": 100.0}])
+        nested = engine.compute_delta(
+            {"market_index": 110.0}, [{"channel": "sensor", "data": {"market_index": 100.0}}]
+        )
+        self.assertEqual(flat["delta"], nested["delta"])
+
+    def test_translate_without_intent_does_not_crash(self):
+        si = SymbolicInterface()
+        tokens = si.parse_symbolic_input("\u2122 goal")
+        result = si.translate_to_action_code(tokens, intent=None)
+        self.assertEqual(result["action_sequence"][0]["operation"], "align_intent")
+
+    def test_timestamps_are_timezone_aware(self):
+        sm = StateMachine()
+        sm.transition("on_input_signal")
+        self.assertTrue(sm.history[-1]["timestamp"].endswith("+00:00"))
+
+
 if __name__ == "__main__":
     unittest.main()

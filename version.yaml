@@ -1,23 +1,18 @@
-name: delta_os_core
-version: 0.1.0
-status: alpha
-release_date: 2024-01-01
+name: delta-os-core
+version: 0.2.0
+status: beta
+release_date: 2026-12-11
 
 build:
-  flutter: "3.13.0"
-  dart: "3.0.0"
-  sdk: ">=3.0.0 <4.0.0"
+  python: ">=3.10"
+  primary: "python"
 
 compatibility:
-  flutter: ">=3.13.0"
-  dart: ">=3.0.0 <4.0.0"
+  python: ">=3.10"
   platforms:
-    - android
-    - ios
-    - web
-    - windows
-    - macos
     - linux
+    - macos
+    - windows
 
 metadata:
   architecture: "coordination_layer_os"
@@ -29,6 +24,6 @@ metadata:
     - emergent_harmony
 
 release_notes: |
-  Initial alpha release of DeltaOS Core - the world's first 
-  Coordination Layer Operating System. Enables different domains
-  to work together harmoniously instead of conflicting.
+  First proper beta release of the Python core.
+  Full Conscious Computation Engine protocol (12/12 components).
+  Clean installable package with entry points.

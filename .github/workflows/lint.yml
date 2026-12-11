@@ -27,4 +27,6 @@ jobs:
     
     - name: Security scan with bandit
       run: |
-        bandit -r api config middleware models security services utils -f json
+        # B104 is intentionally skipped: the API binds to 0.0.0.0 inside its container.
+        # Restricting exposure is handled by the deployment network boundary.
+        bandit -r api config middleware models security services utils -f json --skip B104
